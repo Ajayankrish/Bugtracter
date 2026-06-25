@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BugTracker - Issue Management & CI/CD Sandbox</title>
+  <meta name="description" content="A single-page Bug Tracker web application. Ideal for learning GitHub Actions CI/CD pipelines, Jest testing, and Docker deployments.">
+  
+  <!-- Preconnect and Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐞</text></svg>">
+</head>
+<body>
+  <div class="glow-container">
+    <div class="glow-spot glow-1"></div>
+    <div class="glow-spot glow-2"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-bug">🐞</span>
+        <h1>Bug<span class="highlight">Tracker</span></h1>
+      </div>
+      <p class="subtitle">CI/CD & DevOps Demonstration Workspace</p>
+      <div class="badge-row">
+        <span class="cicd-badge">
+          <span class="badge-dot pulse"></span>
+          GitHub Actions Pipeline Ready
+        </span>
+        <span class="docker-badge">
+          Docker Containerized
+        </span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Dashboard Stats Section -->
+      <section class="dashboard-section" aria-label="Bugs Dashboard">
+        <div class="stat-card" id="card-total">
+          <div class="stat-header">
+            <h3>Total Bugs</h3>
+            <span class="stat-icon">📊</span>
+          </div>
+          <p class="stat-value" id="stat-total-count">0</p>
+          <div class="stat-bar total-bar"></div>
+        </div>
+
+        <div class="stat-card" id="card-open">
+          <div class="stat-header">
+            <h3>Active / Open</h3>
+            <span class="stat-icon">⚠️</span>
+          </div>
+          <p class="stat-value text-open" id="stat-open-count">0</p>
+          <div class="stat-bar open-bar"></div>
+        </div>
+
+        <div class="stat-card" id="card-closed">
+          <div class="stat-header">
+            <h3>Resolved</h3>
+            <span class="stat-icon">✅</span>
+          </div>
+          <p class="stat-value text-closed" id="stat-closed-count">0</p>
+          <div class="stat-bar closed-bar"></div>
+        </div>
+      </section>
+
+      <!-- Bug Creation Form Section -->
+      <section class="form-section" aria-labelledby="form-title">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 id="form-title">Report New Bug</h2>
+            <p class="card-subtitle">Submit a new issue to trigger backend workflows</p>
+          </div>
+          
+          <form id="bug-form" novalidate>
+            <div class="form-group">
+              <label for="bug-title">Bug Title <span class="required">*</span></label>
+              <input 
+                type="text" 
+                id="bug-title" 
+                name="title" 
+                placeholder="Brief summary of the issue (e.g. Login endpoint timeout)" 
+                required
+              >
+              <span class="error-msg" id="title-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="bug-desc">Description <span class="required">*</span></label>
+              <textarea 
+                id="bug-desc" 
+                name="description" 
+                rows="3" 
+                placeholder="Steps to reproduce, expected behavior, and actual results..." 
+                required
+              ></textarea>
+              <span class="error-msg" id="desc-error"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="bug-priority">Priority Level</label>
+                <div class="select-wrapper">
+                  <select id="bug-priority" name="priority">
+                    <option value="Low">Low Priority</option>
+                    <option value="Medium" selected>Medium Priority</option>
+                    <option value="High">High Priority</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions flex-end">
+                <button type="submit" id="btn-submit" class="btn btn-primary">
+                  <span class="btn-text">Submit Issue</span>
+                  <span class="btn-loader"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Bug List Section -->
+      <section class="list-section" aria-labelledby="list-title">
+        <div class="list-controls">
+          <h2 id="list-title">Bug Backlog <span class="badge" id="backlog-count">0</span></h2>
+          
+          <div class="filters-wrapper">
+            <div class="filter-group">
+              <button type="button" class="btn-filter active" data-filter="all" id="filter-all">All</button>
+              <button type="button" class="btn-filter" data-filter="Open" id="filter-open">Open</button>
+              <button type="button" class="btn-filter" data-filter="Closed" id="filter-closed">Closed</button>
+            </div>
+            
+            <div class="sort-group">
+              <label for="bug-sort">Sort by:</label>
+              <div class="select-wrapper select-sort">
+                <select id="bug-sort">
+                  <option value="newest" selected>Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="priority-desc">Priority: High to Low</option>
+                  <option value="priority-asc">Priority: Low to High</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="bugs-list" class="bugs-grid">
+          <!-- Dynamically populated via JS -->
+          <div class="no-bugs-state" id="no-bugs-view">
+            <div class="empty-icon">🔍</div>
+            <h3>No Bugs Found</h3>
+            <p>Ready to track issues! Submit a new bug using the form above to get started.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>BugTracker App | Built with Node.js, Express, SQLite, and Vanilla JS.</p>
+      <p class="footer-meta">Designed for demonstrating Dockerized deployments & GitHub Actions CI/CD workflows.</p>
+    </footer>
+  </div>
+
+  <!-- Main Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

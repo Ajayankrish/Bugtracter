@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: bug-tracker-web
+    ports:
+      - "3000:3000"
+    volumes:
+      # Map the database folder to a Docker volume for data persistence
+      - bug-tracker-db:/usr/src/app/database
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+
+volumes:
+  bug-tracker-db:
+    driver: local
