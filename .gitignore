@@ -26,3 +26,9 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright test artifacts
+screenshots/
+test-results/
+playwright-report/
+blob-report/

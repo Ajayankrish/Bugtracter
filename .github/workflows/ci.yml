@@ -35,3 +35,20 @@ jobs:
       # Step 5: Run build verification script
       - name: Build application
         run: npm run build
+
+      # Step 6: Install Playwright Browsers and system dependencies (Chromium only)
+      - name: Install Playwright Browser
+        run: npx playwright install --with-deps chromium
+
+      # Step 7: Run Playwright E2E UI Tests
+      - name: Run Playwright E2E UI Tests
+        run: npm run test:ui
+
+      # Step 8: Upload Playwright verification screenshots as CI artifact
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: screenshots/
+          if-no-files-found: ignore
